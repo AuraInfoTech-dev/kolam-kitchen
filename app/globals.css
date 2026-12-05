@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ───────────────────────────────────────────────────────────
+   DESIGN TOKENS (DESIGN.md §2). RGB triplets so Tailwind can
+   apply opacity: rgb(var(--accent) / 0.5). Rebrand here.
+   ─────────────────────────────────────────────────────────── */
+:root {
+  --bg: 247 240 227; /* cream-100 #F7F0E3 */
+  --surface: 251 247 238; /* cream-50  #FBF7EE */
+  --surface-sunken: 239 228 208; /* cream-200 #EFE4D0 */
+  --text: 34 23 15; /* ink-900   #22170F */
+  --text-muted: 92 74 60; /* ink-600   #5C4A3C */
+  --accent: 179 49 31; /* chili-600 #B3311F */
+  --accent-hover: 149 39 22; /* chili-700 #952716 */
+  --on-accent: 247 240 227; /* cream-100 */
+  --highlight: 224 165 38; /* turmeric-500 #E0A526 */
+  --on-highlight: 34 23 15;
+  --line: 47 93 58; /* leaf-700 #2F5D3A */
+  --border: rgba(34, 23, 15, 0.12);
+  --focus: rgb(179 49 31);
+
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --nav-h: 76px;
+
+  /* Motion tokens (mirrored in lib/motion.ts) */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 200ms;
+  --dur-base: 450ms;
+
+  color-scheme: light;
+}
+
+/* Dark band theme (CTA band, footer) */
+.theme-ink {
+  --bg: 34 23 15;
+  --surface: 51 36 26;
+  --surface-sunken: 42 29 20;
+  --text: 247 240 227;
+  --text-muted: 205 191 174; /* #CDBFAE */
+  --accent: 232 102 79; /* #E8664F */
+  --accent-hover: 240 122 99; /* #F07A63 */
+  --on-accent: 34 23 15;
+  --highlight: 240 201 106; /* turmeric-300 */
+  --on-highlight: 34 23 15;
+  --line: 143 191 146; /* leaf-300 */
+  --border: rgba(247, 240, 227, 0.14);
+  --focus: rgb(240 201 106);
+  background-color: rgb(var(--bg));
+  color: rgb(var(--text));
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--nav-h) + 1rem);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg font-body text-body text-fg antialiased;
+    overflow-x: clip; /* guard against off-canvas entrance offsets; clip keeps position: sticky working */
+    /* Subtle paper grain (DESIGN.md §4), inline SVG, no request */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.13 0 0 0 0 0.09 0 0 0 0 0.06 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3 {
+    @apply font-display;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  ::selection { background: rgb(var(--highlight)); color: rgb(var(--on-highlight)); }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5 font-body text-eyebrow font-semibold uppercase text-muted;
+  }
+  .display-italic {
+    font-style: italic;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+  }
+  .skip-link {
+    @apply fixed left-4 top-4 z-[100] -translate-y-24 rounded-full bg-fg px-5 py-3 font-semibold text-bg transition-transform focus:translate-y-0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Hero entrance: CSS keyframes so it paints before hydration (protects LCP) */
+@layer utilities {
+  .hero-line { animation: hero-line 900ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .hero-rise { animation: hero-rise 800ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .hero-zoom { animation: hero-zoom 1600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+@keyframes hero-line { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+@keyframes hero-zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-line, .hero-rise, .hero-zoom { animation: none !important; }
+}
